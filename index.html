@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a5c32">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-maskable-512.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lucky Shop">
@@ -804,6 +804,9 @@ header{background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;padding:
 .bn{grid-column:1/-1;margin:2px 0}
 .bn img{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .sm.on2{background:var(--g);color:#fff;border-color:var(--g)}
+.fx{position:relative}.fx input{padding-right:46px}
+.xb{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--bg);color:var(--mu);font-size:15px;display:none;place-items:center}.fx.has .xb{display:grid}
+.clrall{display:block;width:100%;margin:2px 0 12px;padding:11px;border-radius:12px;background:transparent;border:1px dashed var(--red);color:var(--red);font-weight:700;font-size:14px}
 .zimg{display:block;width:100%;max-height:62vh;object-fit:contain;background:var(--bg);border-radius:12px}
 .logo{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .logo.al{background:var(--red);color:#fff;animation:pu 1.2s infinite}
@@ -864,7 +867,6 @@ header{background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;padding:
     <div class="o-card"><div id="adp" class="adv"></div><button type="button" class="sm" id="adchg" style="margin-top:8px">बदलें</button></div>
     <div class="chips2" id="adl"><button type="button" data-l="घर">🏠 घर</button><button type="button" data-l="काम">💼 काम</button><button type="button" data-l="अन्य">📌 अन्य</button></div>
     <div class="f" id="adnw" style="display:none"><label>इस रूप में सहेजें</label><input id="adn" placeholder="जैसे: दुकान, मामा का घर"></div>
-    <div class="f"><label>पूरा पता*</label><input id="adfl" placeholder="फ्लैट / मकान नंबर, मंज़िल, बिल्डिंग का नाम"></div>
     <button type="button" class="big" id="ads">पता सहेजें</button>
   </div>
 </div>
@@ -947,7 +949,7 @@ function render(){
   $("#st").textContent=({both:"सभी सामान",offer:"ऑफर का सामान",normal:"नॉर्मल सामान"})[tab];$("#sc").textContent=list.length+" आइटम";
   if(!S.loaded){g.innerHTML='<div class="empty"><div class="bk">⏳</div><b>लोड हो रहा है…</b></div>'}
   else if(!list.length){g.innerHTML='<div class="empty"><div class="bk">🧺</div>'+(S.products.length?'<b>कोई सामान नहीं मिला</b>दूसरा नाम या टैब आज़माइए।':'<b>अभी कोई सामान उपलब्ध नहीं है</b>जल्द ही नए सामान जोड़े जाएंगे।')+'</div>';}
-  else g.innerHTML=list.map((p,i)=>{const q=cart[p.id]||0;
+  else g.innerHTML=bnr(0)+list.map((p,i)=>{const q=cart[p.id]||0;
     return '<div class="p" data-id="'+p.id+'">'+(hasMrp(p)?'<span class="tag">'+Math.round((1-p.price/p.mrp)*100)+'% छूट</span>':'')+
     '<div class="im">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':'')+'</div><div class="nm">'+esc(p.name)+'</div>'+
     '<div class="pr">'+rs(p.price)+(hasMrp(p)?'<s>'+rs(p.mrp)+'</s>':'')+'</div>'+
@@ -981,6 +983,9 @@ $("#grid").onclick=e=>{const zt=e.target.closest(".im,.nm");if(zt){zoom(zt.paren
 
 /* ---- cart ---- */
 const TYPED={on:"",op:"",oa:""};
+try{Object.assign(TYPED,JSON.parse(localStorage.getItem("lucky_cust")||"{}"))}catch(e){}
+function saveCust(){try{localStorage.setItem("lucky_cust",JSON.stringify(TYPED))}catch(e){}}
+function custClrHtml(){return (TYPED.on||TYPED.op||TYPED.oa||ADDR)?'<button type="button" class="clrall" id="custclr">🗑️ सहेजी हुई जानकारी हटाएँ</button>':""}
 function cartItems(){return Object.keys(cart).map(id=>({p:S.products.find(p=>p.id===id),q:cart[id]})).filter(x=>x.p)}
 function renderCart(){
   const it=cartItems(),b=$("#cbody");
@@ -991,9 +996,9 @@ function renderCart(){
    '<div class="in"><b>'+esc(x.p.name)+'</b><span>'+rs(x.p.price)+' × '+x.q+' = '+rs(x.p.price*x.q)+'</span></div>'+
    '<div class="qty" style="gap:6px"><button data-m="'+x.p.id+'">−</button><b>'+x.q+'</b><button data-a="'+x.p.id+'">+</button></div></div>').join("")+
   '<div class="total"><span>कुल</span><span>'+rs(tot)+'</span></div>'+
-  '<div class="f"><label>Your name</label><input id="on" placeholder="Enter your name" autocomplete="name"></div><div class="f"><label>Mobile number</label><input id="op" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel"></div><div class="f"><label>Address</label><input id="oa" placeholder="House no., street, area, city" autocomplete="street-address"></div><div class="f" id="adw"><label>या नक्शे से चुनें</label>'+addrBoxHtml()+'</div>'+
+  '<div class="f"><label>Your name</label><div class="fx"><input id="on" placeholder="Enter your name" autocomplete="name"><button type="button" class="xb" data-clr="on" aria-label="Clear">✕</button></div></div><div class="f"><label>Mobile number</label><div class="fx"><input id="op" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel"><button type="button" class="xb" data-clr="op" aria-label="Clear">✕</button></div></div><div class="f"><label>Address</label><div class="fx"><input id="oa" placeholder="House no., street, area, city" autocomplete="street-address"><button type="button" class="xb" data-clr="oa" aria-label="Clear">✕</button></div></div><div class="f" id="adw"><label>या नक्शे से चुनें</label>'+addrBoxHtml()+'</div>'+custClrHtml()+
   '<button class="big o" id="conf">ऑर्डर पक्का करें</button>'+myOrdersHtml();
-  ["on","op","oa"].forEach(k=>{const el=$("#"+k);if(el&&TYPED[k])el.value=TYPED[k]});
+  ["on","op","oa"].forEach(k=>{const el=$("#"+k);if(el&&TYPED[k]){el.value=TYPED[k];const fx=el.closest(".fx");if(fx)fx.classList.add("has")}});
 }
 $("#cbody").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.a){cart[b.dataset.a]=(cart[b.dataset.a]||0)+1;renderCart();render()}
@@ -1001,10 +1006,12 @@ $("#cbody").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   else if(b.id==="conf")confirmOrder();
   else if(b.id==="adadd"||b.id==="adedit")openMap();
   else if(b.id==="adrm"){ADDR=null;try{localStorage.removeItem("lucky_addr")}catch(e){}renderCart()}
+  else if(b.dataset.clr){const k=b.dataset.clr;TYPED[k]="";saveCust();const el=$("#"+k);el.value="";b.parentNode.classList.remove("has");el.focus()}
+  else if(b.id==="custclr"){TYPED.on=TYPED.op=TYPED.oa="";ADDR=null;try{localStorage.removeItem("lucky_cust");localStorage.removeItem("lucky_addr")}catch(e){}renderCart();toast("सहेजी हुई जानकारी हटा दी")}
   else if(b.id==="again"){lastOrder=null;$("#cart").classList.remove("open")}};
 function waNum(n){n=String(n).replace(/\D/g,"");return n.length===10?"91"+n:n}
-$("#cbody").oninput=e=>{if(e.target.id==="op")e.target.value=e.target.value.replace(/\D/g,"").slice(0,10);if(e.target.id in TYPED)TYPED[e.target.id]=e.target.value;e.target.style.borderColor="";if(e.target.parentNode)e.target.parentNode.classList.remove("err")};
-function bad(sel,msg){toast(msg);const el=$(sel);el.style.borderColor="var(--red)";el.parentNode.classList.add("err");el.focus()}
+$("#cbody").oninput=e=>{if(e.target.id==="op")e.target.value=e.target.value.replace(/\D/g,"").slice(0,10);if(e.target.id in TYPED){TYPED[e.target.id]=e.target.value;saveCust();const fx=e.target.closest(".fx");if(fx)fx.classList.toggle("has",!!e.target.value)}e.target.style.borderColor="";const ff=e.target.closest(".f");if(ff)ff.classList.remove("err")};
+function bad(sel,msg){toast(msg);const el=$(sel);el.style.borderColor="var(--red)";const ff=el.closest(".f");if(ff)ff.classList.add("err");el.focus()}
 let MY=[];try{MY=JSON.parse(localStorage.getItem("lucky_my")||"[]")}catch(e){}
 const MYO={},mySub={};
 function saveMy(){try{localStorage.setItem("lucky_my",JSON.stringify(MY.slice(-30)))}catch(e){}}
@@ -1085,16 +1092,13 @@ function openDetails(){
   $("#adp").innerHTML='<b>'+esc(DRAFT.title)+'</b><div style="color:var(--mu);font-size:13px;margin-top:3px">'+esc(DRAFT.text)+'</div>';
   ALBL=(ADDR&&ADDR.label)||"घर";
   $("#adn").value=ADDR&&ADDR.label==="अन्य"?(ADDR.tag||""):"";
-  $("#adfl").value=ADDR&&ADDR.flat?ADDR.flat:"";$("#adfl").style.borderColor="";
   chipsSet();$("#ad").classList.add("open");
 }
 $("#adl").onclick=e=>{const b=e.target.closest("button");if(!b)return;ALBL=b.dataset.l;chipsSet()};
 $("#adchg").onclick=()=>$("#ad").classList.remove("open");
 $("#adx").onclick=()=>$("#ad").classList.remove("open");
 $("#ads").onclick=()=>{
-  const fl=$("#adfl").value.trim();
-  if(fl.length<2){$("#adfl").style.borderColor="var(--red)";toast("फ्लैट या मकान नंबर लिखिए");return}
-  ADDR={label:ALBL,tag:ALBL==="अन्य"?$("#adn").value.trim():"",flat:fl,title:DRAFT.title,text:DRAFT.text,lat:DRAFT.lat,lng:DRAFT.lng,full:fl+", "+DRAFT.text};
+  ADDR={label:ALBL,tag:ALBL==="अन्य"?$("#adn").value.trim():"",flat:"",title:DRAFT.title,text:DRAFT.text,lat:DRAFT.lat,lng:DRAFT.lng,full:DRAFT.text};
   saveAddr();$("#ad").classList.remove("open");$("#ms").classList.remove("open");
   renderCart();
   if($("#on")&&FORM.on)$("#on").value=FORM.on;
@@ -1113,7 +1117,7 @@ function confirmOrder(){
   const w=on.length?window.open("https://wa.me/"+waNum(on[0].n)+"?text="+encodeURIComponent(msgFor(o)),"_blank"):null;
   const cb=$("#conf");cb.disabled=true;
   const pr=push(ref(db,"orders"),o);
-  pr.then(()=>{MY.push(pr.key);saveMy();watchMy(pr.key);TYPED.oa="";
+  pr.then(()=>{MY.push(pr.key);saveMy();watchMy(pr.key);
     cart={};render();
     if(w||!on.length){lastOrder=null;$("#cart").classList.remove("open");toast("ऑर्डर दर्ज हो गया ✓")}
     else{lastOrder=o;renderCart()}
@@ -1158,16 +1162,17 @@ function bannerForm(b){
   b.innerHTML=modeChips()+'<b style="font-size:17px">Add photo banner</b><div style="color:var(--mu);font-size:13px;margin:4px 0 12px">A full-width photo shown between products. No name, no price, no button.</div>'+
   '<img class="pv" id="pv" alt="" style="display:none;width:100%;height:auto;max-height:200px;object-fit:cover;border-radius:12px">'+
   '<div class="f"><label>Photo (choose from camera or gallery)</label><div class="two"><button type="button" class="big" style="margin:0" id="pcam">📷 Camera</button><button type="button" class="big o" style="margin:0" id="pgal">🖼️ Gallery</button></div><input type="file" id="pf" accept="image/*" hidden><input type="file" id="pf2" accept="image/*" capture="environment" hidden></div>'+
-  '<div class="f"><label>Show after how many products?</label><input id="ba" inputmode="numeric" value="6"></div>'+
+  '<div class="f"><label>Show after how many products?</label><input id="ba" inputmode="numeric" value="6"><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button type="button" class="sm" id="batop">⬆️ Very top (0)</button><span style="color:var(--mu);font-size:12px">0 = before all products, 6 = after the 6th product</span></div></div>'+
   '<button class="big" id="bs">Add banner</button>'+
   '<div style="margin:20px 0 8px;font-weight:800;font-size:16px">Your banners</div>'+
-  (S.banners.length?S.banners.map(x=>'<div class="row"><img src="'+esc(x.img)+'" alt="" style="width:92px;height:58px;object-fit:cover"><div class="in"><b>After '+esc(x.after)+' products</b></div><button class="sm d" data-bd="'+x.id+'">Delete</button></div>').join(""):'<div style="color:var(--mu)">No banners yet.</div>');
+  (S.banners.length?S.banners.map(x=>'<div class="row"><img src="'+esc(x.img)+'" alt="" style="width:92px;height:58px;object-fit:cover"><div class="in"><b>'+(Number(x.after)===0?'At the very top':'After '+esc(x.after)+' products')+'</b></div><button class="sm d" data-bd="'+x.id+'">Delete</button></div>').join(""):'<div style="color:var(--mu)">No banners yet.</div>');
   $("#pcam").onclick=()=>$("#pf2").click();$("#pgal").onclick=()=>$("#pf").click();
   $("#pf2").onchange=$("#pf").onchange=e=>{const f=e.target.files[0];if(!f)return;shrink(f,900,.78,d=>{imgData=d;const pv=$("#pv");pv.src=d;pv.style.display="block"})};
+  $("#batop").onclick=()=>{$("#ba").value="0"};
   $("#bs").onclick=()=>{
     const n=parseInt($("#ba").value,10);
     if(!imgData){toast("Choose a photo first");return}
-    if(!(n>=1)){toast("Enter a number, 1 or more");return}
+    if(!(n>=0)){toast("Enter a number, 0 or more");return}
     const id=push(ref(db,"settings/banners")).key,btn=$("#bs");btn.disabled=true;
     set(ref(db,"settings/banners/"+id),{img:imgData,after:n,ts:Date.now()}).then(()=>{toast("Banner added");ownRender()}).catch(()=>{btn.disabled=false;toast("Could not save. Check login and internet.")})};
 }
@@ -1250,6 +1255,8 @@ const D=[
 ['या नक्शे से चुनें','Or choose on the map','অথবা ম্যাপ থেকে বেছে নিন'],
 ['Type your address or choose it on the map',null,'আপনার ঠিকানা লিখুন বা ম্যাপ থেকে বেছে নিন'],
 ['ऐप इंस्टॉल करें','Install app','অ্যাপ ইনস্টল করুন'],
+['सहेजी हुई जानकारी हटाएँ','Delete saved details','সংরক্ষিত তথ্য মুছুন'],
+['सहेजी हुई जानकारी हटा दी','Saved details deleted','সংরক্ষিত তথ্য মুছে ফেলা হয়েছে'],
 ['हटाएँ','Remove','সরান'],
 ['इस ब्राउ\u091c\u093cर में बोलकर खोज नहीं चलती। Chrome में खोलिए।','Voice search does not work in this browser. Open the shop in Chrome.','এই ব্রাউজারে বলে খোঁজা চলে না। Chrome-এ খুলুন।'],
 ['माइक की अनुमति दीजिए','Please allow the microphone','মাইকের অনুমতি দিন'],
